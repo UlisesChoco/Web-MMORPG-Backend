@@ -10,14 +10,14 @@ services:
       - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./microservices/auth/sql/init.sql:/docker-entrypoint-initdb.d/01-auth.sql:ro
-      - ./microservices/class/sql/init.sql:/docker-entrypoint-initdb.d/02-class.sql:ro
-      - ./microservices/combat/sql/init.sql:/docker-entrypoint-initdb.d/03-combat.sql:ro
-      - ./microservices/inventory/sql/init.sql:/docker-entrypoint-initdb.d/04-inventory.sql:ro
-      - ./microservices/loot/sql/init.sql:/docker-entrypoint-initdb.d/05-loot.sql:ro
-      - ./microservices/player/sql/init.sql:/docker-entrypoint-initdb.d/06-player.sql:ro
-      - ./microservices/tower/sql/init.sql:/docker-entrypoint-initdb.d/07-tower.sql:ro
-      - ./microservices/world/sql/init.sql:/docker-entrypoint-initdb.d/08-world.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/01-auth.sql:/docker-entrypoint-initdb.d/01-auth.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/02-class.sql:/docker-entrypoint-initdb.d/02-class.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/03-combat.sql:/docker-entrypoint-initdb.d/03-combat.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/04-inventory.sql:/docker-entrypoint-initdb.d/04-inventory.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/05-loot.sql:/docker-entrypoint-initdb.d/05-loot.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/06-player.sql:/docker-entrypoint-initdb.d/06-player.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/07-tower.sql:/docker-entrypoint-initdb.d/07-tower.sql:ro
+      - ./monolith/Web-MMORPG/docker/mysql/init/08-world.sql:/docker-entrypoint-initdb.d/08-world.sql:ro
       - ./docker/mysql/init/99-create-shared-user.sh:/docker-entrypoint-initdb.d/99-create-shared-user.sh:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
