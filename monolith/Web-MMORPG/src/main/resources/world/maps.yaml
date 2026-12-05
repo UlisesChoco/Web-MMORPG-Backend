@@ -1,0 +1,11 @@
+world:
+  catalog:
+    maps:
+      - id: 9901
+        name: "Bosque de prueba"
+        description: "Zona inicial para probar exploracion y encuentros."
+        rangeLevel: "1-5"
+      - id: 9902
+        name: "Ruinas de prueba"
+        description: "Zona de nivel bajo para probar varios enemigos."
+        rangeLevel: "3-8"

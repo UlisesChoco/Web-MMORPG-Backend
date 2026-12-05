@@ -1,0 +1,23 @@
+loot:
+  catalog:
+    drops:
+      - id: 9931
+        enemyId: 9911
+        itemId: 1
+        probability: 0.25
+      - id: 9932
+        enemyId: 9911
+        itemId: null
+        probability: 0.75
+      - id: 9933
+        enemyId: 9912
+        itemId: 1
+        probability: 0.15
+      - id: 9934
+        enemyId: 9912
+        itemId: 2
+        probability: 0.15
+      - id: 9935
+        enemyId: 9912
+        itemId: null
+        probability: 0.70

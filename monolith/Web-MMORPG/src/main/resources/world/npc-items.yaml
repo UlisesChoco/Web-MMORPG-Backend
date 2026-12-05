@@ -1,0 +1,12 @@
+world:
+  catalog:
+    npc-items:
+      - npcId: 9921
+        itemId: 1
+        price: 100
+      - npcId: 9921
+        itemId: 2
+        price: 175
+      - npcId: 9922
+        itemId: 1
+        price: 120

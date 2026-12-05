@@ -1,0 +1,33 @@
+world:
+  catalog:
+    enemies:
+      - id: 9911
+        name: "Slime de entrenamiento"
+        description: "Enemigo debil para probar un combate sencillo."
+        type: NORMAL
+        level: 1
+        experience: 10
+        gold: 5
+        critRate: 0.0
+        critDamage: 50.0
+        hp: 20
+        atk: 3
+        def: 1
+        stamina: 20
+        accuracy: 10
+        evasion: 1
+      - id: 9912
+        name: "Lobo de prueba"
+        description: "Enemigo mas resistente para probar combates y drops."
+        type: ELITE
+        level: 5
+        experience: 30
+        gold: 15
+        critRate: 2.0
+        critDamage: 75.0
+        hp: 60
+        atk: 8
+        def: 4
+        stamina: 30
+        accuracy: 16
+        evasion: 5

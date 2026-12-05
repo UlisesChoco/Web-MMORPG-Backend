@@ -1,0 +1,11 @@
+world:
+  catalog:
+    npcs:
+      - id: 9921
+        name: "Mercader de prueba"
+        description: "NPC de prueba que ofrece objetos del catalogo."
+        type: MERCHANT
+      - id: 9922
+        name: "Herrero de prueba"
+        description: "NPC de prueba para comprobar otra categoria de servicio."
+        type: BLACKSMITH
