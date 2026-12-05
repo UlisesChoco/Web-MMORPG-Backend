@@ -1,0 +1,7 @@
+.gradle
+build
+out
+.git
+.env
+.env.*
+Web MMORPG Auth/
