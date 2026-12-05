@@ -1,0 +1,11 @@
+tower:
+  catalog:
+    enemies:
+      - towerId: 1
+        enemyId: 9911
+      - towerId: 2
+        enemyId: 9911
+      - towerId: 2
+        enemyId: 9912
+      - towerId: 3
+        enemyId: 9912
