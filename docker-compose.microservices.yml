@@ -1,0 +1,124 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: db
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mmorpg
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./microservices/auth/sql/init.sql:/docker-entrypoint-initdb.d/auth.sql
+      - ./microservices/class/sql/init.sql:/docker-entrypoint-initdb.d/class.sql
+      - ./microservices/combat/sql/init.sql:/docker-entrypoint-initdb.d/combat.sql
+      - ./microservices/inventory/sql/init.sql:/docker-entrypoint-initdb.d/inventory.sql
+      - ./microservices/loot/sql/init.sql:/docker-entrypoint-initdb.d/loot.sql
+      - ./microservices/player/sql/init.sql:/docker-entrypoint-initdb.d/player.sql
+      - ./microservices/tower/sql/init.sql:/docker-entrypoint-initdb.d/tower.sql
+      - ./microservices/world/sql/init.sql:/docker-entrypoint-initdb.d/world.sql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog
+    restart: unless-stopped
+
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8025/api/v2/messages"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  gateway:
+    build: ./gateway/
+    env_file:
+      - ./gateway/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  auth:
+    build: ./microservices/auth
+    env_file:
+      - ./microservices/auth/.env
+    depends_on:
+      db:
+        condition: service_healthy
+      mailhog:
+        condition: service_healthy
+
+  class:
+    build: ./microservices/class
+    env_file:
+      - ./microservices/class/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  combat:
+    build: ./microservices/combat
+    env_file:
+      - ./microservices/combat/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  inventory:
+    build: ./microservices/inventory
+    env_file:
+      - ./microservices/inventory/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  loot:
+    build: ./microservices/loot
+    env_file:
+      - ./microservices/loot/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  player:
+    build: ./microservices/player
+    env_file:
+      - ./microservices/player/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  tower:
+    build: ./microservices/tower
+    env_file:
+      - ./microservices/tower/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  world:
+    build: ./microservices/world
+    env_file:
+      - ./microservices/world/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
