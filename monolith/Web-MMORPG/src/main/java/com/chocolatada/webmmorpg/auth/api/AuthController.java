@@ -5,6 +5,7 @@ import com.chocolatada.webmmorpg.auth.security.JwtTokenService;
 import com.chocolatada.webmmorpg.auth.security.TrustedProxyResolver;
 import com.chocolatada.webmmorpg.auth.service.AuthException;
 import com.chocolatada.webmmorpg.auth.service.AuthService;
+import com.chocolatada.webmmorpg.shared.api.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -51,18 +52,18 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<MessageResponse> register(@Valid @RequestBody CredentialsRequest request,
-                                                     HttpServletRequest servletRequest) {
+    public ResponseEntity<ApiResponse<Void>> register(@Valid @RequestBody CredentialsRequest request,
+                                                      HttpServletRequest servletRequest) {
         limiter.recordRegistration(clientIp.resolveClientIp(servletRequest));
         authService.register(request.email(), request.password());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new MessageResponse("Usuario registrado exitosamente"));
+                .body(ApiResponse.<Void>success(null, "Usuario registrado exitosamente"));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody CredentialsRequest request,
-                                                HttpServletRequest servletRequest,
-                                                HttpServletResponse servletResponse) {
+    public ResponseEntity<ApiResponse<LoginPayload>> login(@Valid @RequestBody CredentialsRequest request,
+                                                            HttpServletRequest servletRequest,
+                                                            HttpServletResponse servletResponse) {
         String ip = clientIp.resolveClientIp(servletRequest);
         limiter.ensureLoginAllowed(ip);
         try {
@@ -77,7 +78,7 @@ public class AuthController {
                     .maxAge(tokenTtl);
             if (cookieDomain != null && !cookieDomain.isBlank()) cookie.domain(cookieDomain);
             servletResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.build().toString());
-            return ResponseEntity.ok(new LoginResponse(result.message(), result.jwt()));
+            return ResponseEntity.ok(ApiResponse.success(new LoginPayload(result.jwt()), result.message()));
         } catch (AuthException exception) {
             if (exception.getStatus() == HttpStatus.UNAUTHORIZED) limiter.recordLoginFailure(ip);
             throw exception;
@@ -87,7 +88,6 @@ public class AuthController {
     public record CredentialsRequest(
             @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(max = 512) String password) {}
-    public record MessageResponse(String message) {}
-    public record LoginResponse(String message, String jwt) {}
+    public record LoginPayload(String jwt) {}
 }
 
