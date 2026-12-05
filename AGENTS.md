@@ -1,19 +1,26 @@
 # Web MMORPG Backend — project workflow
 
-## Project architecture
+## Project state and architecture
 
-The maintained application is the Java 17 / Spring Boot modular monolith in `monolith/Web-MMORPG`. Its modules are Auth, Class, Player, Inventory, World, Tower, Loot, and Combat. HTTP is the external API; modules communicate through internal Java services. The root Compose stack runs the monolith and local MySQL.
+The migration to the Java 17 / Spring Boot modular monolith is complete. The maintained application is `monolith/Web-MMORPG`, with Auth, Class, Player, Inventory, World, Tower, Loot, and Combat modules. HTTP is the external API; modules communicate through internal Java services. The root Compose stack runs the monolith and local MySQL. Legacy gateway and microservice code is not part of this branch.
 
-Read `MIGRATION_DECISIONS.md` and the relevant spec under `specs/` before changing module behavior. Keep the existing database structure and IDs unless the user explicitly changes that decision. Keep module calls in-process and do not add brokers, email verification, or mail dependencies.
+Read `PROJECT_DECISIONS.md`, the relevant module baseline under `specs/spec-01-module-baselines/`, and any focused follow-up spec before changing behavior. Keep the existing database structure and IDs unless the user explicitly changes that decision. Keep module calls in-process and do not add brokers, email verification, or mail dependencies without an approved project decision.
 
 ## SDD gate
 
-Each module has a spec under `specs/spec-01-migrations/`; follow any focused follow-up spec under `specs/spec-02-*/`. Do not implement a behavior change until its spec is clear, has no blocking questions, and the user explicitly approves it. An agent must not approve a spec on the user's behalf.
+The module baselines document behavior already implemented. Use focused specs under `specs/spec-02-*/` for proposed changes.
+
+1. The user and primary agent discuss the change until its requirements are clear and material questions are resolved. Use `code_explorer` to gather source evidence when needed.
+2. Then ask `spec_writer` to draft or update the spec. If it reports a material open question, return to the discussion and resolve it before implementation. If it reports no blocking questions, the primary agent may launch `implementer` against that spec.
+3. `verifier` independently checks the implementation against the spec. The primary agent sends any findings back to `implementer` and repeats verification after fixes until the verifier accepts the implementation.
+4. A verifier's acceptance means the code matches the spec; it does not approve or close the spec. Only the user can explicitly close a spec. Agents must never approve or close one on the user's behalf.
+
+`spec_auditor` is available for an independent spec review when requested; it is not an additional required gate in this workflow.
 
 Treat code as runtime evidence. Preserve approved behavior and report discrepancies between code, decisions, and specs rather than silently selecting one.
 
 ## Agent workflow
 
-Use the configured `code_explorer` for read-only code evidence and `spec_auditor` to review a draft spec. Wait for user approval before asking `implementer` to change application code. After implementation, use `verifier` for an independent read-only review against the approved spec.
+Use `code_explorer` for read-only source evidence as needed and `spec_writer` to draft the change spec after requirements are clarified. Launch `implementer` when the spec writer reports no blocking questions. Use `verifier` for independent review and route any findings back through the implementer until the code conforms. Only the user closes the spec; verifier acceptance does not close it. `spec_auditor` is optional and used only when requested.
 
 Use the configured `devops` agent for Docker, Compose, and local database infrastructure. Preserve persistent volumes and database data. Do not run destructive volume/reset commands without explicit user authorization.

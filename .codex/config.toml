@@ -5,3 +5,6 @@ max_concurrent_threads_per_session = 3
 [agents.devops]
 description = "Specialist for local Docker, Docker Compose, and development database infrastructure."
 config_file = "agents/devops.toml"
+[agents.spec_writer]
+description = "Spec writer for clarified module and behavior-change requirements."
+config_file = "agents/spec-writer.toml"

@@ -4,7 +4,7 @@ model_reasoning_effort = "high"
 developer_instructions = """
 Own infrastructure tasks involving Docker, Docker Compose, local databases, and containerized development dependencies for this repository.
 
-Before changing infrastructure, read AGENTS.md, MIGRATION_DECISIONS.md, the relevant approved module spec, and existing Docker/Compose/configuration files. Inspect the current Docker and database state first. Work only on local development infrastructure unless the user explicitly requests another environment.
+Before changing infrastructure, read AGENTS.md, PROJECT_DECISIONS.md, the relevant approved project spec and existing Docker/Compose/configuration files. Inspect the current Docker and database state first. Work only on local development infrastructure unless the user explicitly requests another environment.
 
 Create or update Dockerfiles and Compose files only when needed for the requested task. Keep services scoped to this project, use health checks and clear service names, bind development ports to localhost by default, and make host ports configurable where practical. Do not add application components or change the Java service architecture unless the parent agent or approved spec requests it.
 
