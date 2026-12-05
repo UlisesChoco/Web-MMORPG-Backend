@@ -1,91 +1,36 @@
-# Security Rules — Web-MMORPG-Backend
+# Security Rules — Web MMORPG Modular Monolith
 
-## 1. Authentication
+## Authentication and cookies
 
-- All routes except `/auth/*` require a valid JWT in the `auth_jwt` cookie.
-- JWT must be verified against `JWT_SECRET` using `jsonwebtoken`.
-- JWT payload must contain `userId` and `email`.
-- Token expiration must be checked; expired tokens return 401.
-- The `auth_jwt` cookie must be set with `httpOnly`, `secure`, and `sameSite` attributes.
-- Login/register endpoints must have rate limiting to prevent brute-force attacks.
+- `POST /auth/register` and `POST /auth/login` are public. Protected routes require a valid JWT in the `auth_jwt` cookie.
+- Validate JWT signature, expiration, access-token type and required identity claims.
+- Set the authentication cookie as HttpOnly. Configure Secure for HTTPS deployments; SameSite defaults to Lax and must be None for cross-site frontend/API deployments, with Secure enabled.
+- Keep JWT signing secrets outside tracked files. Use `.env.example` only for placeholders.
+- Login and registration retain their configured IP rate limits. Do not log passwords or JWTs.
 
-## 2. Authorization — Ownership Validation
+## Ownership and access
 
-### 2.1 Gateway Layer (NestJS)
+- Each operation on player-owned data must compare the authenticated user ID with the owner of the target player/resource.
+- Resolve ownership through the stored owner relationship for indirect IDs such as inventory item IDs.
+- World catalog reads and the documented public Combat history/replay routes are read-only and do not require a player session.
+- Do not rely on caller-supplied player IDs as proof of ownership.
 
-Every controller endpoint that accepts a `playerId` (from param, query, or body) MUST verify that the authenticated user owns that player before forwarding to the microservice.
+## Input, errors and responses
 
-**Rule**: Call `PlayerService.GetPlayerByUserId({ userId: req.user.userId })` and compare the returned player's `id` with the requested `playerId`.
+- Validate request DTOs, path IDs, query values and idempotency keys before applying state changes.
+- Return the shared `{data, message}` envelope for successful game-module responses and handled errors. Auth response serialization is governed by its focused spec.
+- Preserve meaningful HTTP statuses such as 400, 401, 403, 404, 409 and 429.
+- Keep unexpected error details, SQL messages and stack traces out of client responses.
 
-```typescript
-const userPlayer = await firstValueFrom(
-    this.playerService.GetPlayerByUserId({ userId: req.user.userId })
-);
-if (userPlayer.player.id !== requestedPlayerId) {
-    throw new ForbiddenException();
-}
-```
+## Browser and proxy configuration
 
-Endpoints that accept `inventoryItemId` (remove, equip, unequip) MUST first resolve the item's `playerId` from the InventoryService, then verify ownership against `req.user.userId`.
+- Configure explicit allowed browser origins and credentialed CORS.
+- The browser must send credentials for cookie-authenticated requests.
+- Trust forwarded client IP headers only from explicitly configured trusted proxies. Otherwise use the connection peer address.
+- Validate cookie domain, path and SameSite settings against the deployment topology.
 
-### 2.2 Microservice Layer (Java)
+## Data integrity
 
-Every gRPC message that operates on a player-owned resource MUST include an `authenticated_user_id` field (field number 1).
-
-Each gRPC implementation MUST verify that the resource owner's `userId` matches `request.authenticatedUserId` before performing the operation. Examples:
-
-- **PlayerService**: Before updating a player, verify `player.userId == request.authenticatedUserId`.
-- **InventoryService**: Before adding/removing/equipping an item, verify the inventory's player `userId` (via join to player service or stored `playerId` lookup) matches `authenticatedUserId`.
-- **CombatService**: Before processing combat for a player, verify `player.userId == request.authenticatedUserId`.
-
-### 2.3 Forwarding
-
-The gateway MUST populate `authenticated_user_id` on every gRPC request using `req.user.userId`.
-
-### 2.4 Defense in Depth
-
-Both layers (gateway + microservices) MUST independently validate ownership. Microservices must not trust the gateway implicitly. In case the gateway is bypassed (e.g., direct gRPC access), microservices still enforce authorization.
-
-## 3. Input Validation
-
-- All DTOs in the gateway MUST use `class-validator` decorators.
-- All route params MUST use NestJS pipes (`ParseIntPipe`, etc.).
-- Every endpoint MUST validate input before forwarding to gRPC.
-- Auth endpoints must validate email format and password strength before processing.
-
-## 4. Error Handling
-
-- gRPC errors MUST be caught and mapped to HTTP via `GrpcStatusCode.grpcToHttp()`.
-- Unexpected exceptions MUST be caught, logged, and return 500.
-- Do NOT expose internal error details (stack traces, database messages) to the client.
-- Every gRPC method MUST have a try-catch block.
-- Use specific error codes (INVALID_ARGUMENT, NOT_FOUND, UNAUTHENTICATED, PERMISSION_DENIED) rather than generic INTERNAL.
-
-## 5. Secrets & Configuration
-
-- `JWT_SECRET` MUST be a strong, randomly generated value in production (minimum 256 bits).
-- No secrets in source code — only in `.env` files (never committed).
-- `.env-template` files MUST contain placeholder values only (e.g., `your-jwt-secret-here`).
-- Database credentials must be configurable via environment variables, not hardcoded.
-- All service addresses (gRPC targets) should be configurable via environment variables, not hardcoded in source.
-
-## 6. Concurrency & Data Integrity
-
-- Inventory equip/unequip operations MUST use pessimistic locking or synchronized access to prevent race conditions.
-- Combat reward flow (loot roll, item grant, gold/XP update) should be wrapped in a transaction or use compensating actions for partial failures.
-- Tower progress registration should use upsert logic with unique constraints to prevent duplicate entries.
-
-## 7. Logging & Monitoring
-
-- Log authentication attempts (success/failure) without exposing passwords.
-- Log authorization failures (403) with user ID and attempted action.
-- Log unexpected errors with stack traces at ERROR level.
-- Do NOT log sensitive data (passwords, JWT tokens, full request bodies with secrets).
-
-## 8. Dependency & Build Security
-
-- Keep all dependencies up to date. Regularly run `npm audit` (gateway) and Maven dependency checks.
-- Docker images should run as a non-root user.
-- Include `.dockerignore` to prevent leaking secrets or unnecessary files into images.
-- Add `HEALTHCHECK` to every Docker service.
-- Use specific version tags for base images (no `latest`).
+- Use transactions and database locks for operations that must be atomic or serialized, including equipment changes and combat rewards.
+- Combat processing must be idempotent and commit history, rewards and replay state atomically.
+- Catalog initialization must preserve existing IDs and rows. Never clear the local MySQL volume as a routine recovery step.

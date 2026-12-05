@@ -13,7 +13,7 @@
 
 ## 2. Evidencia del sistema actual
 
-Registrar rutas del gateway, clases/servicios/repositorios Java, RPCs relevantes, entidades, SQL y configuración revisados. Señalar contradicciones entre documentación y código.
+Registrar rutas HTTP, controladores/servicios/repositorios Java, entidades, SQL y configuración revisados. Señalar contradicciones entre decisiones, specs y código del monolito.
 
 | Área | Evidencia / ubicación | Observaciones |
 |---|---|---|
