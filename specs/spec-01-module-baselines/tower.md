@@ -1,13 +1,15 @@
 # Spec: Tower
 
-- Estado: Aprobada por el usuario previamente; implementación autorizada el 2026-11-20
+- Estado: Aprobada por el usuario; implementación en el monolito completada (autorizada el 2026-11-20)
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/tower`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Tower en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
-Migrar consultas de pisos, enemigos asociados y progreso de torre por jugador al monolito Java, preservando datos e IDs e imponiendo ownership y progreso máximo consistente.
+El módulo Tower expone consultas de pisos, enemigos asociados y progreso de torre por jugador, preserva datos e IDs e impone ownership y progreso máximo consistente.
 
 ## Alcance
 
@@ -93,14 +95,14 @@ Agregar unicidad de `tower_player_progress.player_id` después de preflight. `to
 - Los YAML insertan solo faltantes y reinicios no duplican ni cambian datos existentes.
 - Todas las respuestas y errores usan el sobre global.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Revisar duplicados en progreso y pisos antes de restricciones únicas.
 2. Mantener tablas/datos, añadir solo restricciones autorizadas.
 3. Implementar YAMLs insert-only con IDs estables.
 4. Implementar rutas objetivo por floor y progreso con ownership.
 5. Cambiar `getMaxFloorReached` para reflejar máximo monotónico.
-6. Validar referencias a World y sustituir llamadas gRPC por servicios internos.
+6. Validar referencias a World mediante servicios internos.
 
 ## Estado de datos fuente
 

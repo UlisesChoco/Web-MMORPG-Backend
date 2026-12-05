@@ -3,8 +3,8 @@
 **Estado:** Lista para aprobación del usuario  
 **Módulo:** Auth  
 **Fecha:** 2026-12-04  
-**Spec base:** [`spec-01-migrations/auth.md`](../spec-01-migrations/auth.md)  
-**Decisión global:** [`MIGRATION_DECISIONS.md`](../../MIGRATION_DECISIONS.md)
+**Spec base:** [`spec-01-module-baselines/auth.md`](../spec-01-module-baselines/auth.md)
+**Decisión global:** [`PROJECT_DECISIONS.md`](../../PROJECT_DECISIONS.md)
 
 ## 1. Objetivo y límites
 
@@ -31,7 +31,7 @@ Esta spec complementa la spec aprobada de Auth y concreta su requisito de envolt
 | Rate limit | `InMemoryRateLimiter` | Lanza `AuthException` con HTTP 429; el advice actual lo convierte al formato `{code, details}`. |
 | Contrato compartido | `shared/api/ApiResponse.java` | Define `data` y `message(type,text)`, con helpers para éxito y error. |
 | Otras rutas protegidas | `JwtAuthenticationFilter.unauthorized` | El 401 ya responde `{ "data": null, "message": { "type": "error", "text": "No autorizado" } }`. |
-| Decisiones | `MIGRATION_DECISIONS.md`, decisión 9 | Exige el sobre para todas las respuestas HTTP, exitosas o de error, de Auth y de todos los módulos. |
+| Decisiones | `PROJECT_DECISIONS.md`, decisión 4 | Exige el sobre para todas las respuestas HTTP, exitosas o de error, de Auth y de todos los módulos. |
 
 ## 3. Requisitos funcionales
 
@@ -74,7 +74,7 @@ No se modifican tablas, datos, entidades, transacciones ni IDs. No se agregan de
 - [ ] Error inesperado devuelve HTTP 500 con el sobre común y mensaje externo genérico.
 - [ ] Los módulos distintos de Auth y el 401 del filtro JWT no sufren cambios de contrato.
 
-## 8. Plan de migración
+## 8. Plan de implementación propuesta
 
 1. Cambiar los DTOs/cuerpos de éxito de registro y login para responder con `ApiResponse`.
 2. Cambiar `ApiExceptionHandler` para producir `ApiResponse.error(...)` en los errores de dominio, validación e inesperados.

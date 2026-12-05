@@ -23,7 +23,7 @@
 - Use parameterized Spring Data queries and descriptive repository methods.
 - Put transactions at application-service boundaries when an operation changes state.
 - Use database locking for concurrent player/inventory/combat state changes as specified by the module spec.
-- Do not migrate, delete or overwrite existing rows as part of catalog initialization.
+- Catalog initialization must not delete or overwrite existing rows.
 
 ## Catalog configuration
 

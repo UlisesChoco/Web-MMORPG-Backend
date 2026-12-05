@@ -1,7 +1,7 @@
-# Spec de módulo: <nombre>
+# Spec de módulo o cambio: <nombre>
 
-**Estado:** Borrador | En revisión | Aprobada para migración  
-**Módulo:** <Auth / Player / Class / Inventory / Combat / Loot / Tower / World>  
+**Estado:** Borrador | En revisión | Aprobada para implementación
+**Módulo:** <Auth / Player / Class / Inventory / Combat / Loot / Tower / World>
 **Fecha de actualización:** <AAAA-MM-DD>
 
 ## 1. Objetivo y límites
@@ -9,7 +9,7 @@
 - Problema que resuelve:
 - Responsabilidades incluidas:
 - Responsabilidades excluidas:
-- Equivalencia con el servicio actual:
+- Comportamiento actual relacionado:
 
 ## 2. Evidencia del sistema actual
 
@@ -49,7 +49,7 @@ Documentar método, ruta, autenticación, request, response y errores. Indicar s
 - Restricciones e índices relevantes:
 - Transacciones y concurrencia:
 - Cambios mínimos de esquema, si son imprescindibles:
-- Estrategia sin migración de datos:
+- Política de preservación de datos:
 
 ## 7. Dependencias entre módulos
 
@@ -73,9 +73,9 @@ Definir resultados verificables por requisito. Incluir casos de autorización, e
 
 - [ ] 
 
-## 10. Plan de migración del módulo
+## 10. Plan de implementación
 
-Pasos pequeños y reversibles para llevar el comportamiento al monolito, con dependencias y puntos de verificación.
+Pasos pequeños y revisables para implementar el cambio en el monolito, con dependencias y puntos de verificación.
 
 ## 11. Preguntas y decisiones pendientes
 
@@ -93,4 +93,4 @@ No marcar la spec como aprobada mientras quede una pregunta que pueda cambiar el
 - [ ] Persistencia respeta las decisiones globales.
 - [ ] Ownership y seguridad están especificados.
 - [ ] Criterios de aceptación son verificables.
-- [ ] Usuario revisó y aprobó la spec para migración.
+- [ ] Usuario revisó y aprobó la spec para implementación.

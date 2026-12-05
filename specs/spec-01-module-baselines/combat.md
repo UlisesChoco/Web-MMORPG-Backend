@@ -1,17 +1,19 @@
 # Spec: Combat
 
-- Estado: Aprobada por el usuario; implementación autorizada el 2026-11-20
+- Estado: Aprobada por el usuario; implementación en el monolito completada (autorizada el 2026-11-20)
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/combat`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Combat en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
-Migrar al monolito Java el procesamiento de combate, historial y replay de fatalidades. El flujo debe ser atómico, idempotente y exclusivo por personaje, conservando las reglas existentes y reemplazando gRPC entre módulos por llamadas Java internas.
+El módulo Combat del monolito procesa combates, historial y replay de fatalidades. El flujo es atómico, idempotente y exclusivo por personaje, conserva las reglas aprobadas y usa llamadas Java internas entre módulos.
 
 ## Mecánica central que debe preservarse: Stamina
 
-**La Stamina es una mecánica core del combate, no un detalle secundario.** Cada ataque reduce Stamina, incluso si falla. Al agotarse, el personaje todavía puede atacar, pero su rendimiento se degrada; por eso las peleas largas se vuelven más intensas. La migración debe conservar esta relación y el orden en que se aplican las acciones y el coste de Stamina.
+**La Stamina es una mecánica core del combate, no un detalle secundario.** Cada ataque reduce Stamina, incluso si falla. Al agotarse, el personaje todavía puede atacar, pero su rendimiento se degrada; por eso las peleas largas se vuelven más intensas. El módulo conserva esta relación y el orden en que se aplican las acciones y el coste de Stamina.
 
 En la implementación actual, el factor se calcula como `0.4 + 0.6 * sqrt(clamp(stamina / maxStamina, 0, 1))`. Ese factor afecta accuracy efectiva (`accuracy * factor`), daño (`0.7 + 0.3 * factor`), y probabilidad efectiva de crítico (`critRate / 100 * factor`). La evasion efectiva usa `evasion * (0.6 + 0.4 * factor)`. El coste de cada ataque es `round(4 + ATK / 25)` y la Stamina no baja de cero. Por lo tanto, a Stamina cero todavía se puede actuar, pero con el factor mínimo de `0.4`.
 
@@ -41,7 +43,7 @@ La implementación actual usa compensaciones parciales no atómicas: puede borra
 - COMBAT-D-008: Historial por jugador y conteo de victorias siguen autenticados y con ownership.
 - COMBAT-D-009: Paginación de historial/listas usa `page` desde 1, `limit` default 50, máximo 100, orden fecha DESC e ID DESC para desempate.
 - COMBAT-D-010: Si Loot devuelve `itemId=null`/no-drop, no llamar a Inventory ni usar IDs por defecto.
-- COMBAT-D-011: Mantener reglas/fórmulas actuales para la migración 1:1, incluyendo límites de hit, stamina y acciones simultáneas del turno final.
+- COMBAT-D-011: Mantener en el monolito las reglas y fórmulas observadas, incluyendo límites de hit, stamina y acciones simultáneas del turno final.
 - COMBAT-D-012: La respuesta HTTP usa el sobre global anidado `{data, message:{type,text}}`; errores también lo usan.
 - COMBAT-D-013: ID de enemigo/jugador/replay inválido => 400; recurso inexistente o referencias requeridas ausentes => 404; jugador ajeno => 403; muerto, combate simultáneo, clave en uso o clave reutilizada con payload distinto => 409.
 - COMBAT-D-014: Al nivel 50 no otorgar experiencia ni puntos de nivel; continuar otorgando oro dentro del máximo permitido. El campo `loot.experience` de la respuesta informa la experiencia efectiva otorgada, por lo que vale `0` si el jugador ya está en nivel 50.
@@ -119,12 +121,12 @@ Los repositorios de los módulos comparten la base del monolito. Todo resultado 
 - Fórmulas, stamina y orden terminal conservan el comportamiento actual.
 - La Stamina se reduce por cada ataque (incluidos fallos), nunca es negativa y al bajar reduce los valores efectivos de accuracy, evasion, daño y crítico según sus fórmulas actuales; el orden del turno conserva el efecto sobre la acción enemiga del mismo turno.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Implementar exclusión por personaje e idempotencia persistida.
 2. Delimitar transacción única sobre Combat, Player, Inventory y replay/historia.
 3. Migrar fórmulas y resultado conservando comportamiento.
-4. Reemplazar clientes gRPC por servicios internos.
+4. Integrar los servicios Java internos que reemplazan a los antiguos clientes gRPC.
 5. Implementar endpoints públicos/privados y paginación bajo sobre común.
 6. Revisar permisos y exposición de datos antes de aprobar la spec.
 

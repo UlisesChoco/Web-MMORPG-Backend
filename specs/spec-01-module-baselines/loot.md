@@ -1,13 +1,15 @@
 # Spec: Loot
 
-- Estado: Aprobada por el usuario; aclaraciones de catálogo cerradas el 2026-11-20; implementación autorizada
+- Estado: Aprobada por el usuario; implementación en el monolito completada; datos de catálogo canónicos pendientes
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/loot`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Loot en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
-Migrar la consulta HTTP de tablas de drop y la tirada interna usada por Combat, preservando IDs y aplicando la distribución acumulativa aprobada con una fila explícita de “sin drop”.
+El módulo Loot expone la consulta HTTP de tablas de drop y la tirada interna usada por Combat, preserva IDs y aplica la distribución acumulativa aprobada con una fila explícita de “sin drop”.
 
 ## Alcance
 
@@ -30,7 +32,7 @@ La tabla SQL es `loot.enemy_item_drop(id BIGINT AUTO_INCREMENT, enemy_id BIGINT 
 - LOOT-D-005: La consulta HTTP requiere JWT como en el sistema actual.
 - LOOT-D-006: YAML usa IDs explícitos/estables de registros de drop; al iniciar se insertan solo los faltantes y nunca se sobrescriben ni borran los existentes.
 - LOOT-D-007: Si una fila persistida referencia un enemyId inexistente en World o itemId inexistente en Inventory, la consulta y la tirada interna fallan con 404 conforme a la regla de referencias de World. Una referencia inexistente declarada en YAML aborta el arranque.
-- LOOT-D-008: Mantener `FLOAT` en SQL y `Float` en Java para evitar un cambio de esquema/precisión en esta migración; JSON expone un número.
+- LOOT-D-008: Mantener `FLOAT` en SQL y `Float` en Java para preservar el esquema y su precisión; JSON expone un número.
 - LOOT-D-009: Respuestas usan el sobre global anidado `{data, message:{type,text}}`; el endpoint de consulta envuelve el payload de tabla en `data`.
 - LOOT-D-010: La tirada usa una sola muestra aleatoria `r` en [0,1), acumula probabilidades de items por ID ascendente y devuelve el primer intervalo que contiene `r`; la fila no-drop es el residual `1 - suma(probabilidades de items)`. La suma de items debe estar entre 0 y 1.
 - LOOT-D-011: Se permite `item_id=NULL` para identificar la fila explícita de no-drop; su probabilidad es el residual. Se autoriza este cambio mínimo de esquema. Debe existir esa fila por enemigo; si la suma de items es 1, la fila no-drop queda con probabilidad 0.
@@ -73,7 +75,7 @@ El usuario autorizó permitir `item_id=NULL` únicamente en la fila no-drop. Est
 
 - Combat llama a la tirada interna; si hay item, Inventory lo agrega al jugador.
 - World mantiene los enemigos; Inventory mantiene el catálogo de items.
-- Sustituir gRPC entre Combat/Loot/Inventory/World por llamadas Java locales.
+- Integrar Combat, Inventory y World mediante llamadas Java locales.
 
 ## Requisitos no funcionales
 
@@ -90,7 +92,7 @@ El usuario autorizó permitir `item_id=NULL` únicamente en la fila no-drop. Est
 - Reinicios insertan faltantes sin cambiar registros ni IDs existentes.
 - Combat y Loot se comunican internamente, sin endpoint HTTP de tirada.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Aplicar validación de probabilidades, fila no-drop nullable y orden determinista por ID.
 2. Añadir validación de configuración y orden estable por ID.
@@ -118,7 +120,7 @@ Decisiones tomadas por el usuario:
 
 El orden aleatorio se interpretará como intervalos semiabiertos `[inicio, fin)`, comparando `r < acumulado` para `r` uniforme en `[0,1)`, de modo que las probabilidades cero nunca seleccionen un item.
 
-## Estado del catálogo para esta migración
+## Estado actual del catálogo
 
 La tabla `loot.enemy_item_drop` está vacía. El YAML de Loot se crea separado y vacío; no se incluyen las cuatro filas legacy porque sumarían 1.9 y refieren un enemigo aún ausente de World y los items 3/4 ausentes de Inventory. Las filas de no-drop se agregarán cuando existan tablas de drop canónicas; no se inventa una fila huérfana sin enemigo.
 

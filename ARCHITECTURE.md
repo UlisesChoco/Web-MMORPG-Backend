@@ -1,8 +1,10 @@
 # Web MMORPG Java Modular Monolith
 
+The migration to this modular monolith is complete. This document describes the maintained backend architecture.
+
 ## Overview
 
-The backend is one Java 17 / Spring Boot application. The browser calls its JSON REST API over HTTP; domain modules call each other through local Java services. The application runs on port `8080` by default and connects to the existing MySQL schemas without migrating data.
+The backend is one Java 17 / Spring Boot application. The browser calls its JSON REST API over HTTP; domain modules call each other through local Java services. The application runs on port `8080` by default and connects to the existing MySQL schemas while preserving their data.
 
 ```text
 Browser / frontend
@@ -50,11 +52,11 @@ Successful and error responses use:
 
 Auth exposes `POST /auth/register` and `POST /auth/login`. Login sets the HTTP-only `auth_jwt` cookie and also returns the JWT in its JSON payload. Protected routes validate the cookie and obtain the authenticated `userId`; each player-owned operation enforces ownership. World catalog reads and selected public Combat reads do not require authentication.
 
-HTTP status codes carry the operation result: for example, invalid input uses 400, missing resources 404, ownership failures 403, conflicts 409 and rate limits 429. Auth response serialization is being aligned with the global envelope in its separately reviewed spec.
+HTTP status codes carry the operation result: for example, invalid input uses 400, missing resources 404, ownership failures 403, conflicts 409 and rate limits 429. Auth still has a response-contract discrepancy documented in `specs/spec-02-auth-http-contract/`; that proposed change is pending user approval.
 
 ## Persistence and catalogs
 
-The app uses the existing MySQL schemas and table IDs. Hibernate validates the mapped schema; it does not generate or migrate application tables. Local Compose initialization provisions the same schemas from SQL scripts stored with the monolith. Existing database volumes and rows are preserved.
+The app uses the existing MySQL schemas and table IDs. Hibernate validates the mapped schema; it does not generate or alter application tables. Local Compose initialization provisions the same schemas from SQL scripts stored with the monolith. Existing database volumes and rows are preserved.
 
 Catalog initializers load YAML in dependency order (Class, Inventory items, World, Tower, Loot). They insert missing IDs only and do not overwrite or delete existing rows. Catalog data without an agreed canonical source remains empty.
 
@@ -75,7 +77,7 @@ The Compose stack starts the project MySQL database and the monolith. The MySQL 
 ## Repository layout
 
 - `.codex/`: project agent roles and configuration.
-- `specs/`: migration records and approved or pending module specs.
+- `specs/`: module behavior baselines and approved or pending focused change specs.
 - `monolith/Web-MMORPG/`: Java application, module packages, resources and database initialization.
 - `docker/`: local MySQL setup support.
 - `requests/`: HTTP request examples for the API.

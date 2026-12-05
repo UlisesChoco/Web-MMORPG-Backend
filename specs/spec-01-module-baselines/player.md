@@ -1,9 +1,11 @@
 # Spec: Player
 
-- Estado: Aprobada por el usuario para migración
+- Estado: Aprobada por el usuario; implementación en el monolito completada
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/player`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Player en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
@@ -116,7 +118,7 @@ La creación bloquea primero la fila del usuario Auth para serializar altas conc
 - Ranking respeta filtro/orden/paginación y no revela datos de Auth.
 - Errores usan el sobre JSON común.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Preflight de nombres duplicados y usuarios con múltiples vivos; detener sin borrar si existen.
 2. Agregar unicidad de nombre autorizada.

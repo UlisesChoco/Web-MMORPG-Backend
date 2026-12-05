@@ -1,8 +1,10 @@
 # Spec de módulo: Auth
 
-**Estado:** Aprobada para migración por el usuario  
+**Estado:** Aprobada por el usuario; implementación en el monolito completada  
 **Módulo:** Auth  
-**Base global:** `MIGRATION_DECISIONS.md`
+**Base global:** `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Auth en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## 1. Objetivo y límites
 
@@ -17,7 +19,7 @@ Incluye registro, login, validación de credenciales, emisión y verificación d
 - Persistencia: `microservices/auth/sql/init.sql`; entidad `UserEntity`, tabla `users` en esquema `auth`.
 - JWT: `JwtTokenProvider` usa HMAC256 y claims `userId`, `email`, `type=login`; vencimiento actual de 24 horas.
 - Password: BCrypt mediante `PasswordEncoderService`; `UserValidator` requiere email válido y contraseña alfanumérica de al menos 6 caracteres.
-- El servicio actual registra usuarios como `PENDING`, impide login a `PENDING` y `BANNED`, y expone flujo de verificación de email. Decisión de migración: todo registro nuevo queda `ACTIVE`; no hay verificación de email. El login exige `ACTIVE` y rechaza `PENDING` y `BANNED`.
+- El servicio de origen registraba usuarios como `PENDING`, impedía login a `PENDING` y `BANNED`, y exponía verificación de email. Decisión adoptada para el monolito: todo registro nuevo queda `ACTIVE`; no hay verificación de email. El login exige `ACTIVE` y rechaza `PENDING` y `BANNED`.
 - Login HTTP actual es `POST /auth/login`, responde 200 con `message` y `jwt`, y además establece la cookie `auth_jwt`. Registro es `POST /auth/register`, responde 201 con `message`.
 - Hay divergencia documental/configuración sobre atributos de cookie: el código del gateway fija `secure=true`, `sameSite=none`; el README habla de `sameSite=lax` y `secure` en producción. Decisión: `HttpOnly`; `Secure` en producción/HTTPS; `SameSite=None` cuando frontend y API sean cross-site; duración alineada al JWT de 24 horas.
 
@@ -44,7 +46,7 @@ Inicialmente se preserva el contrato actual:
 | AUTH-API-01 | `POST /auth/register` | Pública | `{ "email": string, "password": string }` | 201: `{ "data": null, "message": { "type": "success", "text": "..." } }` | 400 inválido; 409 email duplicado; 429 rate limit; 500 inesperado, todos con envoltura global |
 | AUTH-API-02 | `POST /auth/login` | Pública | `{ "email": string, "password": string }` | 200: `{ "data": { "jwt": string }, "message": { "type": "success", "text": "..." } }`; establece `auth_jwt` | 400 inválido; 401 credenciales inválidas/no habilitadas; 429 rate limit; 500 inesperado, todos con envoltura global |
 
-No se incluye endpoint de verificación de email. Cualquier mejora del contrato se deja como propuesta explícita y se evalúa por impacto en la migración.
+No se incluye endpoint de verificación de email. Cualquier mejora del contrato se deja como propuesta explícita y se evalúa por su impacto en compatibilidad.
 
 ## 5. Seguridad
 
@@ -57,7 +59,7 @@ No se incluye endpoint de verificación de email. Cualquier mejora del contrato 
 
 ## 6. Persistencia y datos
 
-Preservar tabla y esquema existentes sin migración de datos: `auth.users(id, email, password, status, created_at)`, email único, status enum `PENDING|ACTIVE|BANNED`. No se requiere cambio de esquema. Se deben conservar IDs existentes para que referencias `user_id` en `player` sigan siendo válidas.
+Preservar tabla, esquema, datos e IDs existentes: `auth.users(id, email, password, status, created_at)`, email único, status enum `PENDING|ACTIVE|BANNED`. No se requiere cambio de esquema. Se deben conservar IDs existentes para que referencias `user_id` en `player` sigan siendo válidas.
 
 ## 7. Dependencias entre módulos
 
@@ -72,7 +74,7 @@ Auth no depende de módulos de juego. Los módulos protegidos consumen la identi
 - JWT ausente, inválido o expirado en ruta protegida devuelve 401; JWT legados correctamente firmados siguen siendo aceptados hasta expirar.
 - Rutas de registro y login son públicas; ruta protegida no lo es.
 - Ningún log contiene contraseña ni token. SameSite default `Lax`, con configuración `None` para despliegues cross-site y Secure obligatorio allí. Los límites de rate control devuelven 429 con los umbrales especificados; X-Forwarded-For solo se acepta tras proxies confiables.
-- Las cuentas existentes conservan IDs y relaciones; no se ejecuta migración de datos.
+- Las cuentas existentes conservan IDs y relaciones; no se alteran datos existentes.
 
 ## 9. Decisiones confirmadas y precisión de implementación
 
@@ -84,7 +86,7 @@ Auth no depende de módulos de juego. Los módulos protegidos consumen la identi
 
 ### Sin decisiones funcionales pendientes
 
-Todas las decisiones de esta spec fueron aclaradas y aprobadas por el usuario; puede iniciarse la migración de Auth.
+Todas las decisiones de esta spec fueron aclaradas y aprobadas por el usuario antes de implementar Auth en el monolito. Esa implementación está completa.
 
 ## 10. Revisión SDD
 
@@ -92,7 +94,7 @@ Todas las decisiones de esta spec fueron aclaradas y aprobadas por el usuario; p
 - [x] Política cuantificable de contraseña y umbrales de rate limiting confirmados por el usuario.
 - [x] Contrato y política de cookie confirmados por el usuario.
 - [x] Criterios de aceptación detallados para contraseñas comunes, longitud BCrypt, JWT legado, cookie y respuestas 429.
-- [x] Usuario aprobó la spec para iniciar migración tras resolver los puntos de revisión.
+- [x] Usuario aprobó la spec antes de implementar Auth en el monolito.
 
 
 

@@ -1,10 +1,10 @@
 # Requests HTTP del monolito
 
-Esta carpeta contiene scripts `curl` para invocar y probar manualmente los endpoints HTTP de cada módulo migrado.
+Esta carpeta contiene scripts `curl` para invocar y probar manualmente los endpoints HTTP de los ocho módulos del monolito Java.
 
-Cuando termine la migración de un módulo, agregar aquí —dentro de `requests/<modulo>/`— un archivo `.bat` por cada endpoint o funcionalidad HTTP expuesta. El nombre debe describir la acción, por ejemplo `login.bat`, `register.bat` o `list-classes.bat`. Los scripts deben reflejar el contrato real de la spec aprobada: método, ruta, parámetros, cuerpo, autenticación y códigos de respuesta relevantes.
+Al agregar o cambiar un endpoint, mantén aquí —dentro de `requests/<modulo>/`— un archivo `.bat` por cada endpoint o funcionalidad HTTP expuesta. El nombre debe describir la acción, por ejemplo `login.bat`, `register.bat` o `list-classes.bat`. Los scripts deben reflejar el contrato vigente y la spec aprobada: método, ruta, parámetros, cuerpo, autenticación y códigos de respuesta relevantes.
 
-Los módulos todavía no migrados conservan su carpeta con un `.gitkeep`; agregar los scripts cuando se implemente cada módulo.
+Los módulos actualmente cubiertos son Auth, Class, Player, Inventory, World, Tower, Loot y Combat. Actualiza sus scripts junto con cualquier cambio aprobado de contrato.
 
 ## Uso
 

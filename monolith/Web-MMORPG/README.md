@@ -1,10 +1,12 @@
 # Web MMORPG Modular Monolith
 
+The migration to this modular monolith is complete. This is the maintained backend application.
+
 Java 17 / Spring Boot application with Auth, Class, Player, Inventory, World, Tower, Loot and Combat modules. The modules expose HTTP endpoints and use internal Java service calls. Catalog entries are loaded from module-owned YAML resources using insert-only initialization; sample catalog contents may not represent complete production game content.
 
 ## Database and configuration
 
-The application maps the existing MySQL schemas and validates their tables; Hibernate does not create or migrate application schemas. The root Docker Compose setup initializes a new local MySQL volume from the schema definitions stored with the monolith and then starts the API.
+The application maps the existing MySQL schemas and validates their tables; Hibernate does not create or alter application schemas. The root Docker Compose setup initializes a new local MySQL volume from the schema definitions stored with the monolith and then starts the API.
 
 Copy the root `.env.example` to `.env` and set local values before using Compose. Required application values:
 
@@ -27,6 +29,6 @@ For local execution from this directory, run `gradlew.bat bootRun` on Windows or
 - Loot: `GET /loot/drop-table/{enemyId}`
 - Combat: `POST /combat/process`, `GET /combat-history/by-player/{playerId}`, `GET /combat-history/win-count/{playerId}`, `GET /combat-history/recent`, `GET /fatal-combat-replay/{combatId}`, `GET /fatal-combat-replay/recent-fatalities`
 
-The API uses the shared `{data, message}` envelope for game-module responses. Auth’s response envelope is tracked by the focused spec under the repository’s `specs/` directory. Login returns a JWT and sets the HttpOnly `auth_jwt` cookie. Auth, Class, Player, Inventory, Tower, Loot and private Combat routes require that cookie; World reads and selected recent Combat/replay reads are public.
+The game modules use the shared `{data, message}` envelope. Auth still returns its current module-specific response shape; aligning it with the shared envelope is described by a focused spec under the repository’s `specs/` directory and is pending user approval. Login returns a JWT and sets the HttpOnly `auth_jwt` cookie. Auth, Class, Player, Inventory, Tower, Loot and private Combat routes require that cookie; World reads and selected recent Combat/replay reads are public.
 
 Combat processing requires an `Idempotency-Key` UUID. Its effects, rewards, history, fatal replay and idempotency response are committed atomically. Per-player history and win-count routes enforce ownership. Tower progress is monotonic and cannot be lowered.

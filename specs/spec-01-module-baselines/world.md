@@ -1,13 +1,15 @@
 # Spec: World
 
-- Estado: Aprobada por el usuario previamente; implementación autorizada el 2026-11-20. Carga de datos fuente pendiente.
+- Estado: Aprobada por el usuario; implementación en el monolito completada. Carga de datos fuente pendiente.
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/world`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar World en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
-Migrar al monolito las consultas HTTP de mapas, enemigos, NPCs e inventario de NPCs. Cargar esos catálogos desde archivos YAML separados al iniciar la aplicación, solo insertando registros que falten y sin modificar ni borrar los ya existentes.
+El módulo World expone consultas HTTP de mapas, enemigos, NPCs e inventario de NPCs. Carga esos catálogos desde archivos YAML separados al iniciar la aplicación, solo insertando registros que falten y sin modificar ni borrar los ya existentes.
 
 ## Alcance
 
@@ -71,7 +73,7 @@ Al iniciar el monolito se cargan datos desde YAMLs distintos para mapas, enemigo
 - Tower almacena IDs lógicos de Enemy.
 - Loot almacena IDs lógicos de Enemy.
 - Inventory: valida que los `itemId` de productos NPC existan; World depende de Inventory para devolver 404 ante referencias rotas.
-- Reemplazar todas las llamadas gRPC internas por llamadas Java locales.
+- Usar llamadas Java locales para las dependencias entre módulos.
 
 ## Requisitos no funcionales
 
@@ -88,7 +90,7 @@ Al iniciar el monolito se cargan datos desde YAMLs distintos para mapas, enemigo
 - Los YAML separados cargan registros faltantes sin sobrescribir ni borrar filas existentes y mantienen IDs referenciados por Tower/Loot/Combat/Inventory.
 - Errores usan el mismo sobre JSON global.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Definir formato YAML, claves estables y política para datos parciales existentes.
 2. Mapear entidades/repositorios al datasource compartido sin alterar tablas.
@@ -99,7 +101,7 @@ Al iniciar el monolito se cargan datos desde YAMLs distintos para mapas, enemigo
 
 ## Datos fuente pendientes para el catálogo
 
-El usuario aprobó previamente la spec de World y ahora autorizó su implementación. La revisión del repositorio encontró que `microservices/world` no contiene YAMLs ni bootstrap de catálogos; `microservices/world/sql/init.sql` solo crea tablas. La lectura de MySQL el 2026-11-20 confirmó que `world.map`, `world.enemy`, `world.enemy_in_map`, `world.npc` y `world.npc_item` tienen cero filas. Los ejemplos del README no aportan valores canónicos. Inventory solo tiene items 1 y 2; Loot referencia además enemy ID 1 y item IDs 3 y 4.
+El usuario aprobó la spec de World antes de implementar el módulo. La revisión del sistema de origen encontró que no contenía YAMLs ni bootstrap de catálogos; su script SQL solo creaba tablas. La lectura de MySQL el 2026-11-20 confirmó que `world.map`, `world.enemy`, `world.enemy_in_map`, `world.npc` y `world.npc_item` tenían cero filas. Los ejemplos del README no aportaban valores canónicos. Inventory solo tenía items 1 y 2; Loot referenciaba además enemy ID 1 y item IDs 3 y 4.
 
 No inventar mapas, enemigos, NPCs, relaciones ni precios. Las rutas, entidades y servicios pueden implementarse, pero los cuatro YAML deben quedar sin registros hasta que el usuario proporcione catálogos canónicos o indique una fuente externa. No exponer filas de ejemplo como contenido real.
 

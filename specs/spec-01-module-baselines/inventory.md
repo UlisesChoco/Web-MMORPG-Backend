@@ -1,9 +1,11 @@
 # Spec: Inventory
 
-- Estado: Aprobada por el usuario el 2026-11-19; implementación autorizada
+- Estado: Aprobada por el usuario; implementación en el monolito completada (aprobada el 2026-11-19)
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/inventory`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Inventory en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
@@ -11,7 +13,7 @@ Migrar catálogo de items, inventario por jugador, equipamiento y bonos al monol
 
 ## Alcance
 
-Incluye endpoints HTTP de lectura y mutación para inventarios, endpoints de lectura del catálogo y servicios internos de Inventory usados por Combat. No incluye comercio, crafting, datos nuevos externos ni migración de filas. La API usará rutas y verbos REST; el frontend puede actualizarse.
+Incluye endpoints HTTP de lectura y mutación para inventarios, endpoints de lectura del catálogo y servicios internos de Inventory usados por Combat. No incluye comercio, crafting, datos nuevos externos ni alteraciones de filas. La API usa rutas y verbos REST; el frontend puede actualizarse.
 
 ## Evidencia relevada
 
@@ -19,7 +21,7 @@ Fuentes: controladores `gateway/src/inventory/controller/{inventory.controller.t
 
 El gateway valida ownership del `playerId`, pero remove/equip/unequip operan luego solo sobre `inventoryItemId`, sin verificar que la fila pertenezca al jugador enviado. El servicio permite duplicados: hay chequeo de repositorio, pero no se invoca. Equipar actualmente usa `playerLevel` del cliente, exige slot distinto de NONE y desequipa cualquier otro item del mismo slot. Desequipar una fila ya desequipada falla. Los bonos se agregan entre los items equipados, pero el mapper no copia/suma `hpBonus`, así que HP termina en cero.
 
-El runner guarda items desde YAML al iniciar mediante `saveAll`. El README discrepa del código respecto a inventario vacío (el código devuelve lista vacía) y ciertos errores de negocio (varios terminan como INTERNAL/503). La migración definirá respuestas HTTP deterministas.
+El runner guarda items desde YAML al iniciar mediante `saveAll`. El README discrepa del código respecto a inventario vacío (el código devuelve lista vacía) y ciertos errores de negocio (varios terminan como INTERNAL/503). El diseño implementado define respuestas HTTP deterministas.
 
 ## Decisiones confirmadas
 
@@ -105,7 +107,7 @@ Cargar catálogo de items desde YAML al iniciar el monolito. El YAML debe conten
 - Arranques repetidos insertan solo filas faltantes, sin alterar datos/IDs existentes.
 - Combat usa servicios internos y aplica el item correcto.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Mantener tablas actuales y mapear entidades/repositorios al datasource del monolito.
 2. Cargar items YAML con IDs estables e inserción exclusiva de faltantes.
@@ -113,7 +115,7 @@ Cargar catálogo de items desde YAML al iniciar el monolito. El YAML debe conten
 4. Implementar validación de ownership directa e indirecta.
 5. Consultar Player para nivel y asegurar transacción al cambiar equipo.
 6. Corregir el mapeo/suma de HP y verificar todos los bonos.
-7. Reemplazar consumidores gRPC de Combat/Loot/World por llamadas internas.
+7. Conectar Combat, Loot y World mediante llamadas Java internas.
 
 ## Datos de catálogo confirmados
 

@@ -1,17 +1,19 @@
 # Spec: Class
 
-- Estado: Aprobada por el usuario para migración
+- Estado: Aprobada por el usuario; implementación en el monolito completada
 - Fecha: 2026-11-19
 - Servicio de origen: `microservices/class`
-- Spec relacionada: `auth.md`; decisiones globales en `MIGRATION_DECISIONS.md`
+- Spec relacionada: `auth.md`; decisiones globales en `PROJECT_DECISIONS.md`
+
+> **Vigencia:** Esta spec conserva el diseño aprobado y la evidencia usada para implementar Class en el monolito. Las rutas `gateway/` y `microservices/` son referencias históricas al sistema de origen y no están presentes en esta rama.
 
 ## Objetivo
 
-Migrar al monolito Java las consultas de clases, modificadores y estadísticas escaladas, manteniendo las fórmulas observadas, preservando datos e IDs y definiendo respuestas bajo el sobre HTTP global.
+El módulo Class del monolito expone consultas de clases, modificadores y estadísticas escaladas, mantiene las fórmulas aprobadas, preserva datos e IDs y responde bajo el sobre HTTP global.
 
 ## Alcance
 
-Incluye los endpoints GET observados, lectura de clases/modificadores, cálculo de estadísticas escaladas y bootstrap del catálogo. No incluye CRUD de clases, herramientas de administración, cambio de fórmula ni migración de datos. Consumidores internos pasan de gRPC a Java local.
+Incluye los endpoints GET observados, lectura de clases/modificadores, cálculo de estadísticas escaladas y bootstrap del catálogo. No incluye CRUD de clases, herramientas de administración, cambio de fórmula ni alteraciones de datos. Los consumidores internos usan llamadas Java locales.
 
 ## Evidencia relevada
 
@@ -64,7 +66,7 @@ Bonos ausentes equivalen a cero y nivel ausente equivale a uno; un parámetro pr
 
 ## Persistencia y datos
 
-Conservar schema `class`: `player_class` (PK autoincremental, nombre único, descripción, críticos y stats base) y `player_class_modifier` (FK a clase y ocho modificadores float). La base existente manda: si una clase por nombre existe, conservarla y no sobrescribir; insertar únicamente clases ausentes. Para una clase existente sin modificadores, insertar el conjunto faltante. Antes de agregar la restricción única por `player_class_id`, ejecutar preflight de duplicados; si existen, abortar el arranque con diagnóstico y no alterar filas. Sin migración de datos ni borrado automático.
+Conservar schema `class`: `player_class` (PK autoincremental, nombre único, descripción, críticos y stats base) y `player_class_modifier` (FK a clase y ocho modificadores float). La base existente manda: si una clase por nombre existe, conservarla y no sobrescribir; insertar únicamente clases ausentes. Para una clase existente sin modificadores, insertar el conjunto faltante. Antes de agregar la restricción única por `player_class_id`, ejecutar preflight de duplicados; si existen, abortar el arranque con diagnóstico y no alterar filas. No se alteran datos existentes ni se borran filas automáticamente.
 
 ## Dependencias
 
@@ -89,7 +91,7 @@ Conservar schema `class`: `player_class` (PK autoincremental, nombre único, des
 - Solicitudes sin JWT reciben 401.
 - Bootstrap insert-only; duplicados preexistentes hacen fallar el arranque con diagnóstico y sin borrar ni alterar filas.
 
-## Plan de migración
+## Plan original de implementación (completado)
 
 1. Revisar duplicados de modificadores y valores <1 en datos actuales.
 2. Mantener entidades/tablas y configurar repositorios en el datasource del monolito.
